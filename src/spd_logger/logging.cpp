@@ -83,8 +83,8 @@ namespace nom
                 return std::make_shared<spdlog::sinks::stdout_color_sink_st>();
             if (config.file->rotation_size)
                 return std::make_shared<spdlog::sinks::rotating_file_sink_st>(
-                    config.file->name, static_cast<std::size_t>(config.file->rotation_size->get()), 10);
-            return std::make_shared<spdlog::sinks::basic_file_sink_st>(config.file->name, false);
+                    config.file->path, static_cast<std::size_t>(config.file->rotation_size->get()), 10);
+            return std::make_shared<spdlog::sinks::basic_file_sink_st>(config.file->path, false);
         }
 
         spdlog::source_loc source_location(log_location location) noexcept

@@ -96,7 +96,7 @@ namespace
 
         nom::log_config config(nom::log_level level = nom::log_level::info, const std::string& name = "main.log") const
         {
-            return {.level = {level}, .file = nom::logfile_config{.name = path(name).string()}};
+            return {.level = {level}, .file = nom::logfile_config{.path = path(name).string()}};
         }
 
         std::string read(const std::string& name = "main.log") const
@@ -284,7 +284,7 @@ TEST_CASE("an empty logger can be destroyed or initialized explicitly", "[loggin
     const log_files files;
     nom::logger selected;
     auto invalid = files.config();
-    invalid.file->name.clear();
+    invalid.file->path = {};
     CHECK_THROWS_AS(nom::init_logger(selected, invalid), std::invalid_argument);
 
     nom::init_logger(selected, files.config());
@@ -428,7 +428,7 @@ TEST_CASE("failed initialization keeps the previous configuration usable", "[log
     const auto before_validation = files.read();
 
     auto invalid = files.config(nom::log_level::debug);
-    invalid.file->name.clear();
+    invalid.file->path = {};
     CHECK_THROWS_AS(nom::init_logger(nom::main_logger, invalid), std::invalid_argument);
     const auto validation = invalid.validate();
     REQUIRE_FALSE(validation.has_value());
@@ -442,7 +442,7 @@ TEST_CASE("failed initialization keeps the previous configuration usable", "[log
 
     // A regular file cannot also be a parent directory for a replacement log.
     invalid = files.config(nom::log_level::debug);
-    invalid.file->name = (files.path() / "child.log").string();
+    invalid.file->path = (files.path() / "child.log").string();
     CHECK_THROWS_AS(nom::init_logger(nom::main_logger, invalid), std::runtime_error);
 
     int evaluations = 0;
@@ -465,8 +465,8 @@ TEST_CASE("embedded NUL filenames are rejected before touching the active file",
     for (const bool rotate : {false, true})
     {
         auto invalid = files.config();
-        invalid.file->name.push_back('\0');
-        invalid.file->name += "ignored.txt";
+        invalid.file->path.path.push_back('\0');
+        invalid.file->path.path += "ignored.txt";
         if (rotate)
             invalid.file->rotation_size = nom::cfg_uint{80};
         CHECK_THROWS_AS(nom::init_logger(nom::main_logger, invalid), std::invalid_argument);
@@ -532,7 +532,7 @@ TEST_CASE("operational flush failures do not prevent reconfiguration", "[logging
         SKIP("The /dev/full device is unavailable");
 
     const log_files files;
-    nom::logger output{nom::log_config{.file = nom::logfile_config{.name = "/dev/full"}}};
+    nom::logger output{nom::log_config{.file = nom::logfile_config{.path{"/dev/full"}}}};
     NOM_LOG(output, nom::log_level::info, "buffered record before an explicit failed flush");
     CHECK_NOTHROW(nom::flush_logger(output));
 

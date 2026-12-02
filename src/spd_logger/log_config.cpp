@@ -9,10 +9,11 @@ namespace nom
 {
     std::expected<void, std::string> logfile_config::validate() const
     {
-        if (name.empty())
-            return std::unexpected("/name must not be empty");
-        if (name.find('\0') != std::string::npos)
-            return std::unexpected("/name must not contain NUL characters");
+        const std::string& filename = path;
+        if (filename.empty())
+            return std::unexpected("/path must not be empty");
+        if (filename.find('\0') != std::string::npos)
+            return std::unexpected("/path must not contain NUL characters");
         if (rotation_size)
         {
             const auto size = rotation_size->get();

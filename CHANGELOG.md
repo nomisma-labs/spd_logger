@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-02
+
+- Replace `logfile_config::name` with `cfg_path path` from `base` v0.8.0. File sinks expand a leading home directory.
+
 ## [0.9.3] - 2026-12-02
 
 - Pin `base` v0.7.1 and use its 0.7 package for installed consumers.

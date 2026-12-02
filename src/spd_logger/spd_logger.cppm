@@ -44,7 +44,7 @@ export namespace nom
 
     struct logfile_config
     {
-        cfg_string name;
+        cfg_path path;
         // Rotate at this size in bytes, retaining ten older files. Unset means no rotation.
         cfg_optional<cfg_uint> rotation_size{};
 

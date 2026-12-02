@@ -37,7 +37,7 @@ TEST_CASE("console and unrotated file configurations validate for every named se
     CHECK(defaults.validate().has_value());
     CHECK(*defaults.level == nom::log_level::info);
 
-    const nom::logfile_config file{.name = "application.log"};
+    const nom::logfile_config file{.path{"application.log"}};
     CHECK(file.validate().has_value());
     for (const auto level : {nom::log_level::debug,
                              nom::log_level::info,
@@ -53,21 +53,21 @@ TEST_CASE("console and unrotated file configurations validate for every named se
     }
 }
 
-TEST_CASE("file name validation identifies the local and nested field", "[logging][config]")
+TEST_CASE("file path validation identifies the local and nested field", "[logging][config]")
 {
-    check_invalid_file(nom::logfile_config{}, "/name must not be empty");
+    check_invalid_file(nom::logfile_config{}, "/path must not be empty");
 
     std::string name = "application.log";
     name.push_back('\0');
     name += "ignored.txt";
-    check_invalid_file(nom::logfile_config{.name = name}, "/name must not contain NUL characters");
+    check_invalid_file(nom::logfile_config{.path = name}, "/path must not contain NUL characters");
 }
 
 TEST_CASE("rotation validation accepts its positive size_t boundaries", "[logging][config]")
 {
     for (const auto size : {std::uint64_t{1}, static_cast<std::uint64_t>(std::numeric_limits<std::size_t>::max())})
     {
-        const nom::logfile_config file{.name = "application.log", .rotation_size = nom::cfg_uint{size}};
+        const nom::logfile_config file{.path{"application.log"}, .rotation_size = nom::cfg_uint{size}};
         CHECK(file.validate().has_value());
         const nom::log_config config{.file = file};
         CHECK(config.validate().has_value());
@@ -76,14 +76,14 @@ TEST_CASE("rotation validation accepts its positive size_t boundaries", "[loggin
 
 TEST_CASE("rotation validation rejects values outside the positive size_t range", "[logging][config]")
 {
-    check_invalid_file(nom::logfile_config{.name = "application.log", .rotation_size = nom::cfg_uint{0}},
+    check_invalid_file(nom::logfile_config{.path{"application.log"}, .rotation_size = nom::cfg_uint{0}},
                        "/rotation_size must be a positive size_t value");
 
     if constexpr (std::numeric_limits<std::size_t>::digits < std::numeric_limits<std::uint64_t>::digits)
     {
         auto size = static_cast<std::uint64_t>(std::numeric_limits<std::size_t>::max());
         ++size;
-        check_invalid_file(nom::logfile_config{.name = "application.log", .rotation_size = nom::cfg_uint{size}},
+        check_invalid_file(nom::logfile_config{.path{"application.log"}, .rotation_size = nom::cfg_uint{size}},
                            "/rotation_size must be a positive size_t value");
     }
 }

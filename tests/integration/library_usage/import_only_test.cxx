@@ -22,11 +22,11 @@ int main()
         return 1;
     const nom::logfile_config invalid_file;
     const auto file_result = invalid_file.validate();
-    if (file_result || file_result.error() != "/name must not be empty")
+    if (file_result || file_result.error() != "/path must not be empty")
         return 1;
     const nom::log_config invalid_config{.file = invalid_file};
     const auto config_result = invalid_config.validate();
-    if (config_result || config_result.error() != "/file/name must not be empty")
+    if (config_result || config_result.error() != "/file/path must not be empty")
         return 1;
 
     nom::logger local{config};

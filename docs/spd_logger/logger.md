@@ -137,31 +137,31 @@ the same file, because each sink tracks rotation state independently.
 `logfile_config file`. The wrapper declares the field's default policy for configuration
 adapters; `*config.level` accesses the enum, and implicit reference conversion supports
 functions such as `nom::to_string(config.level)`. An absent file
-selects the console. A file configuration contains a `cfg_string name` and an optional
-`cfg_uint rotation_size` measured in bytes. File output appends; when rotation is enabled it
+selects the console. A file configuration contains a `cfg_path path` and an optional
+`cfg_uint rotation_size` measured in bytes. A leading home prefix in the path expands on construction. File output appends; when rotation is enabled it
 retains up to ten older files in addition to the active file.
 
 ```cpp
 const nom::log_config config{
     .level = {nom::log_level::debug},
     .file = nom::logfile_config{
-        .name = "application.log",
+        .path{"application.log"},
         .rotation_size = nom::cfg_uint{1024 * 1024}}};
 nom::init_logger(nom::main_logger, config);
 ```
 
 Both configuration structures remain aggregates and expose
 `std::expected<void, std::string> validate() const`. `logfile_config::validate()` rejects an empty
-name, embedded NUL characters, and a supplied rotation size that is zero or exceeds `size_t`'s range.
-Errors identify `/name` or `/rotation_size`. `log_config::validate()` validates an optional file
+path, embedded NUL characters, and a supplied rotation size that is zero or exceeds `size_t`'s range.
+Errors identify `/path` or `/rotation_size`. `log_config::validate()` validates an optional file
 when present and prefixes its error with `/file`.
 Validation does not open log files or construct a backend, so applications can call it before
 initializing services:
 
 ```cpp
-const nom::log_config config{.file = nom::logfile_config{.name = ""}};
+const nom::log_config config{.file = nom::logfile_config{.path{""}}};
 const auto result = config.validate();
-// !result; result.error() == "/file/name must not be empty"
+// !result; result.error() == "/file/path must not be empty"
 ```
 
 The common types come from the `base` repository's `nom.config_types` module. Logger configuration
