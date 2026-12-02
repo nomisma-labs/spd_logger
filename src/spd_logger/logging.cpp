@@ -16,6 +16,7 @@ module;
 module nom.spd_logger;
 
 import std;
+import nom.util;
 
 namespace nom
 {
@@ -148,8 +149,10 @@ namespace nom
 
     void logger::write_message(log_level level, log_location location, std::string_view message)
     {
-        backend_->sink_logger.log(
-            source_location(location), to_spdlog_level(level), spdlog::string_view_t{message.data(), message.size()});
+        backend_->sink_logger.log(clock::now(),
+                                  source_location(location),
+                                  to_spdlog_level(level),
+                                  spdlog::string_view_t{message.data(), message.size()});
     }
 
     void logger::log_formatted(log_level level, log_location location, fmt::string_view format, fmt::format_args args)

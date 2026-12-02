@@ -80,7 +80,7 @@ The severity order is `debug`, `info`, `warn`, `error`, `always`. The default th
 `set_log_level(logger, level)` changes it immediately. `ALWAYS` is the highest public severity
 and passes every supported threshold. Output uses the public labels `DEBUG`, `INFO`, `WARN`,
 `ERROR` and `ALWAYS`; the underlying spdlog level mapping is an implementation detail. `ALWAYS`
-does not bypass output failures. Timestamps use UTC with a `Z` suffix.
+does not bypass output failures. The logger samples `nom::clock` once per emitted message and writes UTC with six fractional digits and a `Z` suffix.
 
 The logger assumes named `log_level` values. Configuration adapters or the application framework
 must accept only supported values. Explicit casts producing unnamed values are the caller's

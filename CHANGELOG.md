@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-02
+
+- Timestamp log records with `nom::clock` from `base` v0.9.0 and retain microsecond UTC output.
+
 ## [0.10.0] - 2026-12-02
 
 - Replace `logfile_config::name` with `cfg_path path` from `base` v0.8.0. File sinks expand a leading home directory.

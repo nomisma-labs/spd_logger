@@ -15,6 +15,7 @@
 import std;
 
 import nom.spd_logger;
+import nom.util;
 
 static_assert(std::is_aggregate_v<nom::logfile_config>);
 static_assert(std::is_aggregate_v<nom::log_config>);
@@ -177,6 +178,7 @@ TEST_CASE("messages retain braces and identify their calling source line", "[log
     CHECK(output.find("formatted 42 value") != std::string::npos);
     CHECK(output.find("statement macro") != std::string::npos);
     CHECK(output.find("unused branch") == std::string::npos);
+    CHECK(nom::clock::parse_utc(std::string_view(output).substr(0, 27)).has_value());
     CHECK(output.find("Z INFO") != std::string::npos);
 }
 

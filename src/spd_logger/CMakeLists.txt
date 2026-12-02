@@ -6,8 +6,8 @@ nom_lib(spd_logger IMPORT_STD
     SOURCES logging.cpp logger_state.cpp log_config.cpp
     HEADERS logging.h
     PUBLIC_DEPS nom::config_types fmt::fmt
-    PRIVATE_DEPS spdlog::spdlog)
+    PRIVATE_DEPS nom::util spdlog::spdlog)
 
 if(nom_install)
-    nom_install_package(TARGETS spd_logger DEPENDENCIES "base 0.8" "fmt 12" spdlog)
+    nom_install_package(TARGETS spd_logger DEPENDENCIES "base 0.9" "fmt 12" spdlog)
 endif()
