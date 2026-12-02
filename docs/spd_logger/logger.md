@@ -65,12 +65,9 @@ The fallback uses bounded stack storage, handles non-NUL-terminated views, and r
 NUL bytes as `\0`. It does not allocate, call fmt or use the logger. Initialization and
 calling-thread requirements still apply.
 
-`LFATAL(...)` accepts the same message forms. It evaluates the arguments once, writes and
-flushes a `FATAL` diagnostic with the call site to stderr, then attempts an `ALWAYS` record
-marked `FATAL` and a flush if `main_logger` is initialized. Finally it calls `std::terminate()`.
-If argument evaluation or formatting throws, the diagnostic includes the source expression and
-the error. Before logger initialization, the stderr diagnostic and termination still run.
-Use this operation for an unrecoverable condition. All configured thresholds allow it.
+`NOM_LOG_FATAL(logger, ...)` writes one `ALWAYS` record through `NOM_LOG_NOEXCEPT`, then calls
+`std::terminate()`. The sink flushes a successful `ALWAYS` record before termination.
+`LFATAL(...)` selects `nom::main_logger`. Initialize the selected logger before calling either macro.
 
 Direct `logger::log(level, location, ...)` calls check the threshold before formatting. Both
 `log()` and the public `log_prechecked_level()` have overloads for a raw message, a checked fmt

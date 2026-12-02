@@ -62,11 +62,6 @@ export namespace nom
 
     using log_location = std::source_location;
 
-    namespace detail
-    {
-        [[noreturn]] void terminate_fatal(log_location location, std::string_view message, const char* error) noexcept;
-    }
-
     class logger
     {
     public:
@@ -143,35 +138,11 @@ export namespace nom
         friend void init_logger(logger& target, const log_config& config);
         friend void set_log_level(logger& target, log_level level) noexcept;
         friend void flush_logger(logger& target) noexcept;
-        friend void detail::terminate_fatal(log_location, std::string_view, const char*) noexcept;
     };
 
     namespace detail
     {
-        using log_exception = std::exception;
-
         void report_log_failure(std::string_view message, const char* error) noexcept;
-
-        [[noreturn]] void fatal_formatted(log_location location, fmt::string_view format, fmt::format_args args);
-
-        [[noreturn]] inline void log_fatal(log_location location, std::string_view message) noexcept
-        {
-            terminate_fatal(location, message, nullptr);
-        }
-
-        template <typename... Args>
-            requires(sizeof...(Args) > 0)
-        [[noreturn]] inline void log_fatal(log_location location, fmt::format_string<Args...> format, Args&&... args)
-        {
-            fatal_formatted(location, format.get(), fmt::make_format_args(args...));
-        }
-
-        template <typename Message>
-            requires(!std::is_convertible_v<const Message&, std::string_view>)
-        [[noreturn]] inline void log_fatal(log_location location, const Message& message)
-        {
-            log_fatal(location, "{}", message);
-        }
 
         template <typename Write> inline void try_log(std::string_view message, Write&& write) noexcept
         {

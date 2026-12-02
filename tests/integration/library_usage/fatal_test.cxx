@@ -4,8 +4,6 @@
 #include <fmt/base.h>
 #include <spd_logger/logging.h>
 
-#include <cstdio>
-
 import std;
 import nom.spd_logger;
 
@@ -25,15 +23,36 @@ int main(int argc, char** argv)
 {
     if (argc != 3)
         return 1;
-    static char buffer[4096];
-    if (std::setvbuf(stderr, buffer, _IOFBF, sizeof(buffer)) != 0)
-        return 1;
     std::set_terminate([] { std::_Exit(73); });
     const std::string_view mode = argv[1];
-    if (mode == "uninitialized")
-        LFATAL("literal {braces}");
 
-    nom::init_logger(nom::main_logger, nom::log_config{.file = nom::logfile_config{.path = std::string(argv[2])}});
+    const auto file_config = [](std::string path)
+    { return nom::log_config{.file = nom::logfile_config{.path = std::move(path)}}; };
+    const std::string path = argv[2];
+    if (mode.starts_with("explicit_"))
+    {
+        nom::init_logger(nom::main_logger, file_config(path + ".main"));
+        LINFO("buffered main record");
+        nom::logger local{file_config(path)};
+        int selections = 0;
+        const auto select_logger = [&]() -> nom::logger&
+        {
+            if (++selections != 1)
+                std::_Exit(4);
+            if (mode == "explicit_lookup_error")
+                throw std::runtime_error("lookup failed");
+            return local;
+        };
+        if (mode == "explicit_lookup_error")
+            NOM_LOG_FATAL(select_logger(), "unreachable {}", []() -> int { std::_Exit(5); }());
+
+        NOM_LOG(local, nom::log_level::info, "pending record");
+        if (mode == "explicit_format_error")
+            NOM_LOG_FATAL(select_logger(), fmt::runtime("{:invalid}"), 42);
+        NOM_LOG_FATAL(select_logger(), "local generation {}", 42);
+    }
+
+    nom::init_logger(nom::main_logger, file_config(path));
     LINFO("pending record");
     nom::set_log_level(nom::main_logger, nom::log_level::always);
     int evaluations = 0;
@@ -44,6 +63,8 @@ int main(int argc, char** argv)
             std::_Exit(3);
         return counted_value{&conversions};
     };
+    if (mode == "literal")
+        LFATAL("literal {braces}");
     if (mode == "formatted")
         LFATAL("generation {}", argument());
     if (mode == "value")

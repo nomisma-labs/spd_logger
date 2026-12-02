@@ -5,7 +5,7 @@
 the global `nom::main_logger`. It uses spdlog internally for sinks, fmt for message formatting,
 and `base` for common configuration types. The module is `nom.spd_logger`, the CMake target is
 `nom::spd_logger`, and `spd_logger/logging.h` supplies `LDEBUG`, `LINFO`, `LWARN`, `LERROR`, `LALWAYS`, `LFATAL`
-and the explicit-logger macros `NOM_LOG` and `NOM_LOG_NOEXCEPT`.
+and the explicit-logger macros `NOM_LOG`, `NOM_LOG_NOEXCEPT` and `NOM_LOG_FATAL`.
 <!-- repo-description:end -->
 
 Read and follow the rules every Nomisma repo shares: @docs/kit/agents.md
@@ -46,8 +46,8 @@ Rules for this repo alone follow below.
   with `fputs`, without allocation, formatting retries or repeated argument evaluation. If no
   message is available, use the source expression. Catch non-standard exceptions too. Keep the
   same initialization and threading preconditions. Internal macro helpers live in `nom::detail`.
-- `LFATAL` flushes a diagnostic to stderr before using any initialized application sink,
-  then calls `std::terminate()`. It also works before `main_logger` initialization.
+- `NOM_LOG_FATAL(logger, ...)` uses `NOM_LOG_NOEXCEPT` at `always` and calls `std::terminate()`.
+  `LFATAL` selects `main_logger`.
 - Keep small logging wrappers explicitly `inline` in the module interface: `should_log()`,
   `log()`, `log_prechecked_level()` and the initialization assertion helper. Keep substantive
   formatting and backend writes in the implementation unit. The cached `level_` must match the

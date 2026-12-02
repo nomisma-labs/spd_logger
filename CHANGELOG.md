@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-03
+
+- Simplify `LFATAL(...)` to one `ALWAYS` record followed by `std::terminate()`. Add `NOM_LOG_FATAL(logger, ...)` for an explicit logger.
+
 ## [0.11.0] - 2026-12-03
 
 - Add `LFATAL` for a final stderr diagnostic, a best-effort application log record and process termination.

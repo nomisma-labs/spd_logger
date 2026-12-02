@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <exception>
+
 // Import nom.spd_logger before expanding these macros. The logger and level are
 // evaluated once; suppressed messages do not evaluate their formatting arguments.
 #define NOM_LOG(target, level, ...)                                                                                    \
@@ -27,7 +29,7 @@
                 ::nom::detail::log_prechecked_noexcept(                                                                \
                     nom_log_target, nom_log_severity, ::nom::log_location::current(), #__VA_ARGS__, __VA_ARGS__);      \
         }                                                                                                              \
-        catch (const ::nom::detail::log_exception& nom_log_error)                                                      \
+        catch (const ::std::exception& nom_log_error)                                                                  \
         {                                                                                                              \
             ::nom::detail::report_log_failure(#__VA_ARGS__, nom_log_error.what());                                     \
         }                                                                                                              \
@@ -37,26 +39,16 @@
         }                                                                                                              \
     } while (false)
 
+#define NOM_LOG_FATAL(target, ...)                                                                                     \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        NOM_LOG_NOEXCEPT(target, ::nom::log_level::always, __VA_ARGS__);                                               \
+        ::std::terminate();                                                                                            \
+    } while (false)
+
 #define LDEBUG(...) NOM_LOG(::nom::main_logger, ::nom::log_level::debug, __VA_ARGS__)
 #define LINFO(...) NOM_LOG(::nom::main_logger, ::nom::log_level::info, __VA_ARGS__)
 #define LWARN(...) NOM_LOG(::nom::main_logger, ::nom::log_level::warn, __VA_ARGS__)
 #define LERROR(...) NOM_LOG_NOEXCEPT(::nom::main_logger, ::nom::log_level::error, __VA_ARGS__)
 #define LALWAYS(...) NOM_LOG_NOEXCEPT(::nom::main_logger, ::nom::log_level::always, __VA_ARGS__)
-
-#define LFATAL(...)                                                                                                    \
-    do                                                                                                                 \
-    {                                                                                                                  \
-        const auto nom_fatal_location = ::nom::log_location::current();                                                \
-        try                                                                                                            \
-        {                                                                                                              \
-            ::nom::detail::log_fatal(nom_fatal_location, __VA_ARGS__);                                                 \
-        }                                                                                                              \
-        catch (const ::nom::detail::log_exception& nom_fatal_error)                                                    \
-        {                                                                                                              \
-            ::nom::detail::terminate_fatal(nom_fatal_location, #__VA_ARGS__, nom_fatal_error.what());                  \
-        }                                                                                                              \
-        catch (...)                                                                                                    \
-        {                                                                                                              \
-            ::nom::detail::terminate_fatal(nom_fatal_location, #__VA_ARGS__, "unknown logging exception");             \
-        }                                                                                                              \
-    } while (false)
+#define LFATAL(...) NOM_LOG_FATAL(::nom::main_logger, __VA_ARGS__)
