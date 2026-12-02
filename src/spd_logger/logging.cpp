@@ -118,7 +118,7 @@ namespace nom
 
     logger::~logger() = default;
 
-    void detail::report_log_failure(std::string_view message, const char* error) noexcept
+    static void write_stderr_text(std::string_view message) noexcept
     {
         // A view need not be NUL-terminated. Copy bounded chunks without allocating or formatting.
         while (!message.empty())
@@ -136,9 +136,46 @@ namespace nom
                 message.remove_prefix(1);
             }
         }
+    }
+
+    void detail::report_log_failure(std::string_view message, const char* error) noexcept
+    {
+        write_stderr_text(message);
         std::fputs("\n", stderr);
         std::fputs(error, stderr);
         std::fputs("\n", stderr);
+    }
+
+    void detail::fatal_formatted(log_location location, fmt::string_view format, fmt::format_args args)
+    {
+        fmt::memory_buffer buffer;
+        fmt::vformat_to(fmt::appender(buffer), format, args);
+        terminate_fatal(location, {buffer.data(), buffer.size()}, nullptr);
+    }
+
+    void detail::terminate_fatal(log_location location, std::string_view message, const char* error) noexcept
+    {
+        std::fprintf(stderr, "FATAL [%s:%u] ", location.file_name(), static_cast<unsigned>(location.line()));
+        write_stderr_text(message);
+        if (error)
+            std::fprintf(stderr, " (%s)", error);
+        std::fputc('\n', stderr);
+        std::fflush(stderr);
+
+        if (main_logger.backend_)
+        {
+            try_log(message,
+                    [&]
+                    {
+                        if (error)
+                            main_logger.log_prechecked_level(
+                                log_level::always, location, "FATAL: {} ({})", message, error);
+                        else
+                            main_logger.log_prechecked_level(log_level::always, location, "FATAL: {}", message);
+                    });
+            flush_logger(main_logger);
+        }
+        std::terminate();
     }
 
     void logger::report_error(log_location location, const char* message) noexcept

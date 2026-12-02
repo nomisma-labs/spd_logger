@@ -31,6 +31,12 @@ nom_enable_std_modules(import_only)
 target_link_libraries(import_only PRIVATE nom::spd_logger)
 add_test(NAME import_only COMMAND import_only)
 
+add_executable(fatal fatal_test.cxx)
+nom_enable_std_modules(fatal)
+target_link_libraries(fatal PRIVATE nom::spd_logger)
+add_test(NAME fatal COMMAND ${CMAKE_COMMAND} -DFATAL_EXECUTABLE=$<TARGET_FILE:fatal>
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/check_fatal.cmake)
+
 # Initialization misuse is an assertion contract; Release must never execute it.
 string(TOLOWER "${CMAKE_BUILD_TYPE}" test_build_type)
 if(CMAKE_CONFIGURATION_TYPES OR test_build_type STREQUAL "debug")

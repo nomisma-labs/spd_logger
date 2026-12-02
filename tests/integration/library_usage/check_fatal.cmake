@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 Alexey Tkachenko
+# SPDX-License-Identifier: MIT
+
+function(check_fatal mode expected)
+    set(log_file "${CMAKE_CURRENT_BINARY_DIR}/fatal-${mode}.log")
+    file(REMOVE "${log_file}")
+    execute_process(COMMAND "${FATAL_EXECUTABLE}" "${mode}" "${log_file}"
+        RESULT_VARIABLE result ERROR_VARIABLE diagnostic TIMEOUT 10)
+    if(NOT "${result}" STREQUAL "73" OR NOT diagnostic MATCHES "FATAL \\[.*fatal_test.cxx:[0-9]+\\]")
+        message(FATAL_ERROR "${mode}: expected the terminate handler and fatal source location, got ${result}: ${diagnostic}")
+    endif()
+    string(FIND "${diagnostic}" "${expected}" position)
+    if(position EQUAL -1)
+        message(FATAL_ERROR "${mode}: missing '${expected}' in stderr: ${diagnostic}")
+    endif()
+    if(NOT mode STREQUAL "uninitialized")
+        file(READ "${log_file}" records)
+        string(FIND "${records}" "${expected}" position)
+        if(position EQUAL -1 OR NOT records MATCHES "pending record" OR NOT records MATCHES "fatal_test.cxx:[0-9]+ FATAL: ")
+            message(FATAL_ERROR "${mode}: missing flushed application records: ${records}")
+        endif()
+    endif()
+endfunction()
+
+check_fatal(uninitialized "literal {braces}")
+check_fatal(formatted "generation 42")
+check_fatal(value "42")
+check_fatal(format_error "{:invalid}")
+check_fatal(argument_error "argument failed")
+check_fatal(unknown "unknown logging exception")

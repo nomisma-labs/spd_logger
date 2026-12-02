@@ -65,6 +65,13 @@ The fallback uses bounded stack storage, handles non-NUL-terminated views, and r
 NUL bytes as `\0`. It does not allocate, call fmt or use the logger. Initialization and
 calling-thread requirements still apply.
 
+`LFATAL(...)` accepts the same message forms. It evaluates the arguments once, writes and
+flushes a `FATAL` diagnostic with the call site to stderr, then attempts an `ALWAYS` record
+marked `FATAL` and a flush if `main_logger` is initialized. Finally it calls `std::terminate()`.
+If argument evaluation or formatting throws, the diagnostic includes the source expression and
+the error. Before logger initialization, the stderr diagnostic and termination still run.
+Use this operation for an unrecoverable condition. All configured thresholds allow it.
+
 Direct `logger::log(level, location, ...)` calls check the threshold before formatting. Both
 `log()` and the public `log_prechecked_level()` have overloads for a raw message, a checked fmt
 format string with arguments, and a single formattable value. Pass `nom::log_location::current()`
@@ -91,7 +98,7 @@ or spdlog's `critical`; this does not define filtering for arbitrary cast values
 
 `nom::main_logger` is defined once at namespace scope and starts empty, with no backend or sink.
 A default-constructed `nom::logger` has the same empty state. Call `init_logger(logger, config)`
-before logging, changing its level or flushing; the default configuration selects console output.
+before ordinary logging, changing its level or flushing; the default configuration selects console output.
 Alternatively, `nom::logger logger{config}` constructs and initializes a local logger. Using an
 empty logger violates a precondition. An assertion diagnoses this only in builds without
 `NDEBUG`; release builds provide no runtime initialization guard. Initialize every logger before

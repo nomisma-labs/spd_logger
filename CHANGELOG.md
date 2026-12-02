@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-03
+
+- Add `LFATAL` for a final stderr diagnostic, a best-effort application log record and process termination.
+
 ## [0.10.1] - 2026-12-02
 
 - Timestamp log records with `nom::clock` from `base` v0.9.0 and retain microsecond UTC output.

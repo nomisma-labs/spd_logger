@@ -42,3 +42,21 @@
 #define LWARN(...) NOM_LOG(::nom::main_logger, ::nom::log_level::warn, __VA_ARGS__)
 #define LERROR(...) NOM_LOG_NOEXCEPT(::nom::main_logger, ::nom::log_level::error, __VA_ARGS__)
 #define LALWAYS(...) NOM_LOG_NOEXCEPT(::nom::main_logger, ::nom::log_level::always, __VA_ARGS__)
+
+#define LFATAL(...)                                                                                                    \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        const auto nom_fatal_location = ::nom::log_location::current();                                                \
+        try                                                                                                            \
+        {                                                                                                              \
+            ::nom::detail::log_fatal(nom_fatal_location, __VA_ARGS__);                                                 \
+        }                                                                                                              \
+        catch (const ::nom::detail::log_exception& nom_fatal_error)                                                    \
+        {                                                                                                              \
+            ::nom::detail::terminate_fatal(nom_fatal_location, #__VA_ARGS__, nom_fatal_error.what());                  \
+        }                                                                                                              \
+        catch (...)                                                                                                    \
+        {                                                                                                              \
+            ::nom::detail::terminate_fatal(nom_fatal_location, #__VA_ARGS__, "unknown logging exception");             \
+        }                                                                                                              \
+    } while (false)
