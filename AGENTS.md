@@ -14,7 +14,7 @@ Rules for this repo alone follow below.
 
 ## This repo
 
-- Read [docs/spd_logger/logger.md](docs/spd_logger/logger.md) for lifecycle, configuration and
+- Read [docs/spd_logger/logger.md][logger] for lifecycle, configuration and
   logging semantics. The public namespace is `nom`.
 - `src/spd_logger/`: the module exports `logger`, `main_logger`, severity, configuration and
   lifecycle functions. `logging.h` contains only macros; using them requires importing the
@@ -62,10 +62,12 @@ Rules for this repo alone follow below.
   backend side effects and throws `std::invalid_argument` with the returned message on failure.
 - Keep the `LDEBUG`, `LINFO`, `LWARN`, `LERROR` and `LALWAYS` names without short-name aliases.
   They coexist with Catch2's normal `INFO` and `WARN` diagnostics; tests need no prefix workaround.
-- Dependencies are `base` v0.11.0, spdlog v1.17.0 and fmt 12.2.0. Link `nom::config_types` and
+- Dependencies are `base` v0.11.1, spdlog v1.17.0 and fmt 12.2.0. Link `nom::config_types` and
   `fmt::fmt` publicly, and `nom::util` and `spdlog::spdlog` privately; exported packages require `base`,
   `"fmt 12"` and `spdlog`.
 - Build spdlog with `SPDLOG_NO_ATOMIC_LEVELS` and `SPDLOG_NO_THREAD_ID` enabled. Keep their
   definitions consistent through spdlog's CMake target; do not define them only on this wrapper.
 - `trace_logger` is developed independently. Its overlapping public names are deliberate;
   do not refactor or connect that repository as part of this logger's work.
+
+[logger]: docs/spd_logger/logger.md

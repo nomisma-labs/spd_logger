@@ -173,7 +173,7 @@ is ordinary C++ data. Configuration adapters in client repositories own type reg
 field mapping and format-specific validation; this library registers no custom configuration
 types and has no dependency on `json_config` or an external configuration format.
 
-The [single example](../../apps/logger_example/main.cpp) initializes a hardcoded configuration,
+The [single example][logger-main] initializes a hardcoded configuration,
 shows suppressed `LDEBUG` argument evaluation, changes the level and writes a few messages.
 
 ## Consuming and checking the library
@@ -194,3 +194,5 @@ macro aliases.
 
 `trace_logger` is independent and unchanged. Its overlapping `nom` API is intentional during
 development; this version does not combine both logger libraries in one application.
+
+[logger-main]: ../../apps/logger_example/main.cpp
