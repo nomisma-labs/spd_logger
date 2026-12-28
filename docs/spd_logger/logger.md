@@ -95,11 +95,14 @@ or spdlog's `critical`; this does not define filtering for arbitrary cast values
 
 `nom::main_logger` is defined once at namespace scope and starts empty, with no backend or sink.
 A default-constructed `nom::logger` has the same empty state. Call `init_logger(logger, config)`
-before ordinary logging, changing its level or flushing; the default configuration selects console output.
-Alternatively, `nom::logger logger{config}` constructs and initializes a local logger. Using an
-empty logger violates a precondition. An assertion diagnoses this only in builds without
-`NDEBUG`; release builds provide no runtime initialization guard. Initialize every logger before
-use in every build. There is no automatic initialization or lazy console allocation.
+before logging, changing its level or flushing in every build. The default configuration
+selects console output. Alternatively, `nom::logger logger{config}` constructs and initializes
+a local logger. There is no automatic initialization or lazy console allocation.
+
+`should_log()` compares the requested level with the cached threshold without accessing the
+backend. In builds without `NDEBUG`, `log()` checks initialization only when the level passes.
+`log_prechecked_level()`, `set_log_level()` and `flush_logger()` check it directly. A failed
+assertion identifies the operation. Builds with `NDEBUG` omit these checks.
 
 The wrapper is neither copyable nor movable. Its destructor releases its owned resources without
 throwing, including when the wrapper was never initialized. Logging through `main_logger` from
