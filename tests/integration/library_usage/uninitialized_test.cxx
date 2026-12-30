@@ -29,17 +29,24 @@ int main(int argc, char** argv)
     try
     {
         const std::string_view operation{argv[1]};
+        const auto level = nom::log_level::info;
+        const auto location = nom::log_location::current();
         if (operation == "global")
             LINFO("global logging before initialization");
         else if (operation == "log")
-            NOM_LOG(empty, nom::log_level::info, "local logging before initialization");
+            NOM_LOG(empty, level, "local logging before initialization");
+        else if (operation == "direct")
+            empty.log(level, location, "direct logging before initialization");
+        else if (operation == "direct_formatted")
+            empty.log(level, location, "direct message {}", 42);
+        else if (operation == "prechecked")
+            empty.log_prechecked_level(level, location, "prechecked logging before initialization");
+        else if (operation == "prechecked_formatted")
+            empty.log_prechecked_level(level, location, "prechecked message {}", 42);
         else if (operation == "set")
-            nom::set_log_level(empty, nom::log_level::info);
+            nom::set_log_level(empty, level);
         else if (operation == "flush")
             nom::flush_logger(empty);
-        else if (operation == "prechecked")
-            empty.log_prechecked_level(
-                nom::log_level::info, nom::log_location::current(), "prechecked logging before initialization");
     }
     catch (...)
     {

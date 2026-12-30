@@ -13,3 +13,7 @@ endif()
 if(NOT diagnostic MATCHES "${CONTRACT_DIAGNOSTIC}")
     message(FATAL_ERROR "Missing contract diagnostic '${CONTRACT_DIAGNOSTIC}': ${diagnostic}")
 endif()
+# Match the function name in either a short name or a full compiler signature.
+if(NOT diagnostic MATCHES "(^|[^a-zA-Z0-9_])${CONTRACT_FUNCTION}([^a-zA-Z0-9_]|$)")
+    message(FATAL_ERROR "Expected assertion in ${CONTRACT_FUNCTION}, got ${diagnostic}")
+endif()

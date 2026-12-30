@@ -47,13 +47,23 @@ if(CMAKE_CONFIGURATION_TYPES OR test_build_type STREQUAL "debug")
     if(CMAKE_CONFIGURATION_TYPES)
         set(assertion_configurations CONFIGURATIONS Debug)
     endif()
-    foreach(operation IN ITEMS global log set flush prechecked)
+    function(add_uninitialized_test operation expected_function)
         add_test(NAME uninitialized_${operation}
             COMMAND ${CMAKE_COMMAND}
                 -DCONTRACT_EXECUTABLE=$<TARGET_FILE:uninitialized>
                 -DCONTRACT_OPERATION=${operation}
+                -DCONTRACT_FUNCTION=${expected_function}
                 "-DCONTRACT_DIAGNOSTIC=not initialized"
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/check_contract_failure.cmake
             ${assertion_configurations})
-    endforeach()
+    endfunction()
+
+    add_uninitialized_test(global log_prechecked_level)
+    add_uninitialized_test(log log_prechecked_level)
+    add_uninitialized_test(direct log)
+    add_uninitialized_test(direct_formatted log)
+    add_uninitialized_test(prechecked log_prechecked_level)
+    add_uninitialized_test(prechecked_formatted log_prechecked_level)
+    add_uninitialized_test(set set_log_level)
+    add_uninitialized_test(flush flush_logger)
 endif()

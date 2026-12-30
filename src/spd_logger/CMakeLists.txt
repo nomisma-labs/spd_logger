@@ -9,5 +9,5 @@ nom_lib(spd_logger IMPORT_STD
     PRIVATE_DEPS nom::util spdlog::spdlog)
 
 if(nom_install)
-    nom_install_package(TARGETS spd_logger DEPENDENCIES "base 0.11.1" "fmt 12" spdlog)
+    nom_install_package(TARGETS spd_logger DEPENDENCIES "base 0.11.2" "fmt 12" spdlog)
 endif()

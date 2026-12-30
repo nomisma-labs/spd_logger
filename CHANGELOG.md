@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning][semver]; how to release:
 
 ## [Unreleased]
 
+## [0.11.5] - 2026-12-29
+
+- Check logger initialization directly in each operation, including enabled `log()` calls,
+  so assertion failures identify the operation. Keeping the assertions in the module
+  interface avoids an ambiguous `__builtin_expect` in Clang debug builds on macOS.
+- Use `base` v0.11.2 for portable UTC timestamp parsing.
+
 ## [0.11.4] - 2026-12-13
 
 - Move Markdown link definitions to the end of each document and sync the shared kit from

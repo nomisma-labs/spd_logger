@@ -285,6 +285,9 @@ TEST_CASE("an empty logger can be destroyed or initialized explicitly", "[loggin
 
     const log_files files;
     nom::logger selected;
+    CHECK_FALSE(selected.should_log(nom::log_level::debug));
+    CHECK(selected.should_log(nom::log_level::info));
+
     auto invalid = files.config();
     invalid.file->path = {};
     CHECK_THROWS_AS(nom::init_logger(selected, invalid), std::invalid_argument);

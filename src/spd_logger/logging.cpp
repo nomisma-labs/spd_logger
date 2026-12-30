@@ -10,7 +10,6 @@ module;
 #include <spdlog/sinks/rotating_file_sink.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
-#include <cassert>
 #include <cstdio>
 
 module nom.spd_logger;
@@ -184,27 +183,25 @@ namespace nom
         }
     }
 
-    void set_log_level(logger& target, log_level level) noexcept
+    void logger::set_level(log_level level) noexcept
     {
-        assert(target.backend_ && "logger is not initialized");
-        target.backend_->sink_logger.set_level(to_spdlog_level(level));
-        target.level_ = level;
+        backend_->sink_logger.set_level(to_spdlog_level(level));
+        level_ = level;
     }
 
-    void flush_logger(logger& target) noexcept
+    void logger::flush_backend() noexcept
     {
-        assert(target.backend_ && "logger is not initialized");
         try
         {
-            target.backend_->sink_logger.flush();
+            backend_->sink_logger.flush();
         }
         catch (const std::exception& error)
         {
-            logger::report_error(log_location::current(), error.what());
+            report_error(log_location::current(), error.what());
         }
         catch (...)
         {
-            logger::report_error(log_location::current(), "unknown flush failure");
+            report_error(log_location::current(), "unknown flush failure");
         }
     }
 } // namespace nom

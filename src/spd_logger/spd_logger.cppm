@@ -82,7 +82,10 @@ export namespace nom
         inline void log(log_level level, log_location location, std::string_view message)
         {
             if (should_log(level))
+            {
+                assert(backend_ && "logger is not initialized");
                 write_message(level, location, message);
+            }
         }
 
         template <typename... Args>
@@ -90,7 +93,10 @@ export namespace nom
         inline void log(log_level level, log_location location, fmt::format_string<Args...> format, Args&&... args)
         {
             if (should_log(level))
+            {
+                assert(backend_ && "logger is not initialized");
                 log_formatted(level, location, format.get(), fmt::make_format_args(args...));
+            }
         }
 
         template <typename Message>
@@ -131,6 +137,8 @@ export namespace nom
         // Updated together with the backend so filtering can inline without spdlog types.
         log_level level_ = log_level::info;
 
+        void set_level(log_level level) noexcept;
+        void flush_backend() noexcept;
         void write_message(log_level level, log_location location, std::string_view message);
         void log_formatted(log_level level, log_location location, fmt::string_view format, fmt::format_args args);
         static void report_error(log_location location, const char* message) noexcept;
@@ -198,6 +206,16 @@ export namespace nom
 
     // Configuration failures preserve the previous backend. Runtime output failures are reported.
     void init_logger(logger& target, const log_config& config = {});
-    void set_log_level(logger& target, log_level level) noexcept;
-    void flush_logger(logger& target) noexcept;
+
+    inline void set_log_level(logger& target, log_level level) noexcept
+    {
+        assert(target.backend_ && "logger is not initialized");
+        target.set_level(level);
+    }
+
+    inline void flush_logger(logger& target) noexcept
+    {
+        assert(target.backend_ && "logger is not initialized");
+        target.flush_backend();
+    }
 } // namespace nom
